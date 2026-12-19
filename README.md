@@ -95,7 +95,7 @@ The server comes up on `http://localhost:8956` (OpenAI-compatible API).
 | **Architecture** | `deepseek41` — DeepSeek-V4.1-Flash MoE, 384 experts / 6 active |
 | **Variant** | UD-IQ1_M quant mix (IQ1_S … Q8_0, ~1.95 bpw experts), 1214 build |
 | **Size** | ~260 GB on disk — engram 110.9 GB, routed experts 132.2 GB, DSpark Q8_0 8.0 GB |
-| **Context** | 30,000 tokens (`--max-context 30000`; RoPE YaRN ×16 reaches 1,048,576) |
+| **Context** | 65,536 tokens (`--max-context 65536` — the model's native window; RoPE YaRN ×16 reaches 1,048,576) |
 | **Extras** | Vision (BF16 mmproj), DSpark draft model, ~36 GB RAM expert store, engram |
 | **Speed** | ~9.2 tok/s decode, tuned (DSpark on @ 0.65, block 3, 28 CPU threads) |
 | **Hardware** | NVIDIA RTX 4070 Ti SUPER (16 GB VRAM) + 64 GB DDR5 + NVMe |
@@ -177,7 +177,7 @@ Then `http://localhost:8956`, or `--open` for the UI.
 | Flag | Value | Purpose |
 |---|---|---|
 | `--pack` | `deepseek-v4.1-flash-ud-iq1_m` | Manifest-only pack — the tensors stay in place under `F:\LLM_Files\Deepseek` |
-| `--max-context` | `30000` | 30K context window (the model reaches 1,048,576 with YaRN) |
+| `--max-context` | `65536` | The model's native 64K window — the Claude harness needs ~43K tokens just for its system prompt, so 30K wall'd every fresh session |
 | `--eos` | `1` | Single EOS token |
 | `--vision` | `on` | BF16 vision tower (mmproj) |
 | `--prefill-chunk` | `8192` | Prefill chunk size — at 16384 the engine's working set halves the expert slots that fit on the GPU; 8192 keeps ~700 resident |

@@ -17,7 +17,7 @@
     "--pack",
     "%USERPROFILE%\\AppData\\Local\\Strata\\Strata-data\\packs\\deepseek-v4.1-flash-ud-iq1_m",
     "--max-context",
-    "30000",
+    "65536",
     "--eos",
     "1",
     "--vision",
