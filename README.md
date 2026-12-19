@@ -5,7 +5,7 @@
 **One-command launches for local LLMs — tuned profiles, flags, and scripts
 for running large mixture-of-experts models on a single consumer GPU.**
 
-[Qwen4-35B-A3B](#qwen4-35b-a3b-abliterated) · 35B params · 3B active · 300K context · vision · RTX 4070 Ti SUPER 16 GB
+[Qwen4-35B-A3B](#qwen4-35b-a3b-abliterated) · [DeepSeek-V4.1-Flash](#deepseek-v41-flash-ud-iq1_m) · RTX 4070 Ti SUPER 16 GB
 
 </div>
 
@@ -18,9 +18,46 @@ By keeping the trunk quantized, spilling experts and PLE weights to fast NVMe, a
 tightening the KV cache, a single consumer card can serve a ~21 GB custom build with
 a **300K-token context window** and vision support.
 
+The bigger prize is **DeepSeek-V4.1-Flash-1214 (UD-IQ1_M)**: a ~260 GB MoE that keeps
+its experts and engram in system RAM and NVMe, streams what doesn't fit, and still
+answers at **~9 tok/s** on the same 16 GB card — with vision and a DSpark draft model.
+
 This repo collects the launch commands and Strata serve profiles that make those
 models boot with one line — and documents every flag so you can rebuild the same
 setup on your own hardware.
+
+---
+
+## The `strata` command
+
+Both models launch through one global command. It lives in [`scripts/`](scripts/) —
+copy `strata.cmd` and `strata_dispatch.py` to a directory on your PATH
+(e.g. `%USERPROFILE%\.local\bin`) and `strata` works from anywhere:
+
+```powershell
+strata serve                                  # DeepSeek-V4.1-Flash on http://127.0.0.1:8080
+strata serve --profile <config.json>          # routed by the config's arch
+strata serve --plan --profile <config.json>   # dry-run plan, loads nothing
+strata doctor                                 # anything else -> the Strata terminal CLI
+```
+
+Routing rules (all in [`scripts/strata_dispatch.py`](scripts/strata_dispatch.py)):
+
+| Invocation | Where it runs |
+|---|---|
+| `strata serve` (bare) | DeepSeek stack — `F:\Strata\dsv41-stack`, port **8080** |
+| `strata serve --profile <deepseek41 config>` | DeepSeek stack — control **0.1.59**, the last whose `server.py` knows the `deepseek41` family |
+| `strata serve --profile <any other config>` | `terminal\current` — the current Strata bundle |
+| `strata serve --plan …` / `--output` / `--json` | the Strata terminal CLI (dry run, no engine load) |
+| any other command | the Strata terminal CLI |
+
+Before every launch the dispatcher checks the target port: Strata's server sets
+`SO_REUSEADDR`, so a second server would silently *steal* a taken port and requests
+would land on whichever bound first. A busy port is a refusal, not a race.
+
+Port map: **DeepSeek-V4.1-Flash → 8080** (the default for local-API and Claude
+interface clients), **Qwen4-35B-A3B → 8956**. Run one model at a time — both want
+most of your RAM.
 
 ---
 
@@ -49,13 +86,50 @@ or, from anywhere:
 strata serve --profile "$env:LOCALAPPDATA\Strata\install\strata-qwen4-35b-a3b-custom-qwen4-abliterated.json"
 ```
 
-The server comes up on `http://localhost:8080` (OpenAI-compatible API).
+The server comes up on `http://localhost:8956` (OpenAI-compatible API).
+
+### DeepSeek-V4.1-Flash (UD-IQ1_M)
+
+| | |
+|---|---|
+| **Architecture** | `deepseek41` — DeepSeek-V4.1-Flash MoE, 384 experts / 6 active |
+| **Variant** | UD-IQ1_M quant mix (IQ1_S … Q8_0, ~1.95 bpw experts), 1214 build |
+| **Size** | ~260 GB on disk — engram 110.9 GB, routed experts 132.2 GB, DSpark Q8_0 8.0 GB |
+| **Context** | 30,000 tokens (`--max-context 30000`; RoPE YaRN ×16 reaches 1,048,576) |
+| **Extras** | Vision (BF16 mmproj), DSpark draft model, ~36 GB RAM expert store, engram |
+| **Speed** | ~9.2 tok/s decode, tuned (DSpark on @ 0.65, block 3, 28 CPU threads) |
+| **Hardware** | NVIDIA RTX 4070 Ti SUPER (16 GB VRAM) + 64 GB DDR5 + NVMe |
+
+**Launch:**
+
+```powershell
+strata serve
+```
+
+or with the profile named explicitly:
+
+```powershell
+strata serve --profile "$env:LOCALAPPDATA\Strata\install\strata-deepseek-v4.1-flash-ud-iq1_m.json"
+```
+
+The server comes up on `http://localhost:8080` — OpenAI- **and** Anthropic-compatible
+(`/v1/messages` is served, which is what the Claude interface points at). The first
+load reads ~260 GB, so give it a few minutes (`engine_ready_s: 3600` covers it).
+
+> **Why the 0.1.59 stack?** Strata retired the `deepseek41` family from control
+> v0.2.14 onward (`strata_control/retired.py`): newer builds refuse the config at
+> launch/model-list level, and their `server.py` no longer carries the family's
+> conversation slots, shared-prefix start, sampling defaults (temperature/top_p 1.0),
+> DSML template and vision routing. The engine itself (`strata-dsv41` 0.1.59, cuda13)
+> is still the newest in the feed — the retirement is control-side only. The `strata`
+> command routes around it: the DeepSeek run uses the 0.1.59 stack's `server.py`,
+> everything else uses `terminal\current`.
 
 ---
 
 ## Flag breakdown
 
-The interesting part of the profile, and what each flag is doing:
+### Qwen4-35B-A3B
 
 | Flag | Value | Purpose |
 |---|---|---|
@@ -72,7 +146,28 @@ The interesting part of the profile, and what each flag is doing:
 | `--vision` | — | Enables the vision tower (F16 mmproj) |
 | `--spec` | `2`–`3` | MTP speculative decoding for faster generation |
 
-The full argument list lives in [`profiles/`](profiles/) — every profile is
+### DeepSeek-V4.1-Flash
+
+| Flag | Value | Purpose |
+|---|---|---|
+| `--pack` | `deepseek-v4.1-flash-ud-iq1_m` | Manifest-only pack — the tensors stay in place under `F:\LLM_Files\Deepseek` |
+| `--max-context` | `30000` | 30K context window (the model reaches 1,048,576 with YaRN) |
+| `--eos` | `1` | Single EOS token |
+| `--vision` | `on` | BF16 vision tower (mmproj) |
+| `--prefill-chunk` | `8192` | Prefill chunk size — at 16384 the engine's working set halves the expert slots that fit on the GPU; 8192 keeps ~700 resident |
+| `--reserve-mib` | `900` | VRAM headroom so the display driver never pages to RAM |
+| `--dspark` | `on` | Load the DSpark draft model (Q8_0) even with 132 GB of routed experts — measured +5% |
+| `--dspark-conf` | `0.65` | Draft acceptance threshold — the sweep peak was 0.45–0.65; 0.65 won the tune |
+| `--dspark-block` | `3` | Shorter draft block (pack default 5) — measured 8.4 vs 8.0 tok/s |
+| `--cpu-threads` | `28` | All logical threads for the CPU expert lane — measured 9.15 vs 8.71 (20 physical) |
+| `DS4_FAT_ROWS` (env) | `64` | Fatter row buffers: +5.5% prefill for 77 MB of VRAM |
+
+Plus run-config settings (not engine flags): `reasoning_effort: medium`,
+`fit_max_tokens: true` (generation limits fitted to the window, never capped),
+`prevent_sleep`, `api_monitor`, `engine_ready_s: 3600`, and the `tuned` block
+`tune.py` left behind (7.6 → 9.2 tok/s).
+
+The full argument lists live in [`profiles/`](profiles/) — every profile is
 annotated JSON, ready to diff or reuse.
 
 ---
@@ -81,6 +176,8 @@ annotated JSON, ready to diff or reuse.
 
 | Script | What it does |
 |---|---|
+| [`scripts/strata.cmd`](scripts/strata.cmd) + [`scripts/strata_dispatch.py`](scripts/strata_dispatch.py) | The global `strata` command — copy both to a PATH directory |
+| [`scripts/launch-deepseek.bat`](scripts/launch-deepseek.bat) | Double-click launcher — boots DeepSeek-V4.1-Flash on 8080 and opens the UI |
 | [`scripts/launch-qwen4-35b.bat`](scripts/launch-qwen4-35b.bat) | Double-click launcher — boots the Qwen4 profile and opens the UI |
 
 ---
@@ -91,18 +188,23 @@ annotated JSON, ready to diff or reuse.
 ai-launch-commands/
 ├── README.md
 ├── profiles/
-│   └── strata-qwen4-35b-a3b-custom-qwen4-abliterated.json   # launch profile (sanitized paths)
+│   ├── strata-deepseek-v4.1-flash-ud-iq1_m.json            # launch profile (sanitized paths)
+│   └── strata-qwen4-35b-a3b-custom-qwen4-abliterated.json  # launch profile (sanitized paths)
 └── scripts/
-    └── launch-qwen4-35b.bat                                  # one-click launcher
+    ├── strata.cmd                                          # global `strata` command
+    ├── strata_dispatch.py                                  # its routing logic
+    ├── launch-deepseek.bat                                 # one-click DeepSeek launcher
+    └── launch-qwen4-35b.bat                                # one-click Qwen launcher
 ```
 
 ---
 
 ## Requirements
 
-- **Strata** runtime (`strata serve` on PATH)
-- **NVIDIA GPU** with CUDA 13 drivers
-- ~32 GB system RAM, NVMe storage for model weights
+- **Strata** — the global `strata` command from [`scripts/`](scripts/) on PATH, CUDA 13 drivers
+- **DeepSeek-V4.1-Flash**: ~260 GB model disk, the `F:\Strata\dsv41-stack` control-0.1.59 bundle, 64 GB system RAM
+- **Qwen4-35B-A3B**: ~22 GB custom build, 32 GB+ system RAM
+- **NVIDIA GPU** with CUDA 13 drivers (RTX 4070 Ti SUPER 16 GB here)
 
 ---
 

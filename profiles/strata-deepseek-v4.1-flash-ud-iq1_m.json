@@ -1,0 +1,76 @@
+{
+  "$comment": {
+    "model": "DeepSeek-V4.1-Flash-1214 (UD-IQ1_M) — MoE, 384 experts / 6 active, engram + DSpark drafter, vision tower",
+    "hardware": "NVIDIA RTX 4070 Ti SUPER 16GB, CUDA 13, 64GB DDR5 system RAM, NVMe model storage",
+    "path_placeholders": "Swap for your machine before launching:",
+    "paths": {
+      "%USERPROFILE%": "C:\\Users\\<you>",
+      "%LLMFILES%": "F:\\LLM_Files (UD-IQ1_M shards 1-5, DSpark Q8_0, mmproj BF16)",
+      "%DS4STACK%": "F:\\Strata\\dsv41-stack (Strata control 0.1.59 — the last bundle whose server.py knows the deepseek41 family)",
+      "%DS4ENGINE%": "0.1.59-windows-x86_64-cuda-cuda13 (newest strata-dsv41 engine in the feed)"
+    },
+    "source": "Live profile from %LOCALAPPDATA%\\Strata\\install\\ — kept as reference/portfolio copy; port 8080 is the global strata command's default model",
+    "tuning": "args are what tools/dsv41/tune.py kept after a thorough sweep (7.6 -> 9.2 tok/s on this PC); the evidence lives in the tuned block"
+  },
+  "exe": "%USERPROFILE%\\AppData\\Local\\Strata\\Strata-data\\engine-dsv41\\%DS4ENGINE%\\strata-dsv41.exe",
+  "args": [
+    "--pack",
+    "%USERPROFILE%\\AppData\\Local\\Strata\\Strata-data\\packs\\deepseek-v4.1-flash-ud-iq1_m",
+    "--max-context",
+    "30000",
+    "--eos",
+    "1",
+    "--vision",
+    "on",
+    "--prefill-chunk",
+    "8192",
+    "--reserve-mib",
+    "900",
+    "--dspark",
+    "on",
+    "--dspark-conf",
+    "0.65",
+    "--dspark-block",
+    "3",
+    "--cpu-threads",
+    "28"
+  ],
+  "env": {
+    "DS4_FAT_ROWS": "64"
+  },
+  "cwd": "%DS4STACK%",
+  "tokenizer": "%USERPROFILE%\\AppData\\Local\\Strata\\Strata-data\\packs\\deepseek-v4.1-flash-ud-iq1_m\\tokenizer",
+  "model_name": "deepseek-v4.1-flash",
+  "arch": "deepseek41",
+  "aliases": [
+    "deepseek-v4.1-flash-1214",
+    "deepseek",
+    "strata"
+  ],
+  "log": "%USERPROFILE%\\AppData\\Local\\Strata\\install\\strata-deepseek-v4.1-flash-ud-iq1_m.log",
+  "lib_dirs": [
+    "%USERPROFILE%\\AppData\\Local\\Strata\\Strata-data\\engine-dsv41\\%DS4ENGINE%"
+  ],
+  "port": 8080,
+  "engine_ready_s": 3600,
+  "fit_max_tokens": true,
+  "reasoning_effort": "medium",
+  "prevent_sleep": true,
+  "api_monitor": true,
+  "tuned": {
+    "dsv41": {
+      "speeds": {
+        "standard": 7.57,
+        "the drafter on (DSpark)": 7.95,
+        "a shorter draft block (3)": 8.39,
+        "20 CPU threads (one for each physical core)": 8.71,
+        "every logical CPU thread": 9.15
+      },
+      "changed": [
+        "the drafter on (DSpark)",
+        "a shorter draft block (3)",
+        "every logical CPU thread"
+      ]
+    }
+  }
+}
