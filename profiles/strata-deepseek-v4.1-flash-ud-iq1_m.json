@@ -9,7 +9,7 @@
       "%DS4STACK%": "F:\\Strata\\dsv41-stack (Strata control 0.1.59 — the last bundle whose server.py knows the deepseek41 family)",
       "%DS4ENGINE%": "0.1.59-windows-x86_64-cuda-cuda13 (newest strata-dsv41 engine in the feed)"
     },
-    "source": "Live profile from %LOCALAPPDATA%\\Strata\\install\\ — kept as reference/portfolio copy; port 8080 is the global strata command's default model",
+    "source": "Live profile from %LOCALAPPDATA%\\Strata\\install\\ — kept as reference/portfolio copy; port 8956 — all three models serve on 8956, one at a time",
     "tuning": "args are what tools/dsv41/tune.py kept after a thorough sweep (7.6 -> 9.2 tok/s on this PC); the evidence lives in the tuned block"
   },
   "exe": "%USERPROFILE%\\AppData\\Local\\Strata\\Strata-data\\engine-dsv41\\%DS4ENGINE%\\strata-dsv41.exe",
@@ -51,7 +51,7 @@
   "lib_dirs": [
     "%USERPROFILE%\\AppData\\Local\\Strata\\Strata-data\\engine-dsv41\\%DS4ENGINE%"
   ],
-  "port": 8080,
+  "port": 8956,
   "engine_ready_s": 3600,
   "fit_max_tokens": true,
   "reasoning_effort": "medium",

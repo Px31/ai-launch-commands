@@ -35,7 +35,7 @@ copy `strata.cmd` and `strata_dispatch.py` to a directory on your PATH
 (e.g. `%USERPROFILE%\.local\bin`) and `strata` works from anywhere:
 
 ```powershell
-strata serve                                  # DeepSeek-V4.1-Flash on http://127.0.0.1:8080
+strata serve                                  # DeepSeek-V4.1-Flash on http://127.0.0.1:8956
 strata serve --profile <config.json>          # routed by the config's arch
 strata serve --plan --profile <config.json>   # dry-run plan, loads nothing
 strata doctor                                 # anything else -> the Strata terminal CLI
@@ -45,7 +45,7 @@ Routing rules (all in [`scripts/strata_dispatch.py`](scripts/strata_dispatch.py)
 
 | Invocation | Where it runs |
 |---|---|
-| `strata serve` (bare) | DeepSeek stack — `F:\Strata\dsv41-stack`, port **8080** |
+| `strata serve` (bare) | DeepSeek stack — `F:\Strata\dsv41-stack`, port **8956** |
 | `strata serve --profile <deepseek41 config>` | DeepSeek stack — control **0.1.59**, the last whose `server.py` knows the `deepseek41` family |
 | `strata serve --profile <any other config>` | `terminal\current` — the current Strata bundle |
 | `strata serve --plan …` / `--output` / `--json` | the Strata terminal CLI (dry run, no engine load) |
@@ -55,9 +55,9 @@ Before every launch the dispatcher checks the target port: Strata's server sets
 `SO_REUSEADDR`, so a second server would silently *steal* a taken port and requests
 would land on whichever bound first. A busy port is a refusal, not a race.
 
-Port map: **DeepSeek-V4.1-Flash → 8080** (the default for local-API and Claude
-interface clients), **Qwen4-35B-A3B → 8956**, **Muse Glimmer 1.5 → 8957**. Run one
-model at a time — each wants most of your RAM.
+Port map: **every model serves on 8956** — DeepSeek-V4.1-Flash, Qwen4-35B-A3B and
+Muse Glimmer 1.5 all bind 8956, so the Claude interface's gateway keeps pointing at
+whichever model is up. Run one at a time — the dispatcher refuses a busy port.
 
 ---
 
@@ -112,7 +112,7 @@ or with the profile named explicitly:
 strata serve --profile "$env:LOCALAPPDATA\Strata\install\strata-deepseek-v4.1-flash-ud-iq1_m.json"
 ```
 
-The server comes up on `http://localhost:8080` — OpenAI- **and** Anthropic-compatible
+The server comes up on `http://localhost:8956` — OpenAI- **and** Anthropic-compatible
 (`/v1/messages` is served, which is what the Claude interface points at). The first
 load reads ~260 GB, so give it a few minutes (`engine_ready_s: 3600` covers it).
 
@@ -142,7 +142,7 @@ Launch it:
 strata serve --profile "$env:LOCALAPPDATA\Strata\install\strata-muse-glimmer-custom-uncensored-30b.json"
 ```
 
-Then `http://localhost:8957`, or `--open` for the UI.
+Then `http://localhost:8956`, or `--open` for the UI.
 
 > **Tokenizer caveat:** the GGUF ships `pre="llama4"`, a pre-tokenizer the Strata
 > tokenizer module doesn't know. The fix: the tokenizer was extracted from the GGUF

@@ -8,7 +8,7 @@
       "%LLMFILES%": "F:\\LLM_Files (Muse Glimmer GGUF + extracted tokenizer dir)"
     },
     "tokenizer_note": "The GGUF ships pre=\"llama4\", which the Strata tokenizer module doesn't know. The tokenizer was extracted from the GGUF into its own five-file directory (vocab.json, merges.txt, token_type.json, tokenizer.json, chat_template.jinja) with `pre` omitted, so the server falls back to its Qwen-style BPE default with merges applied — correct for this GPT-2 vocabulary.",
-    "source": "Live profile from %LOCALAPPDATA%\\Strata\\install\\ — kept as reference/portfolio copy; port 8957 since DeepSeek-V4.1-Flash takes 8080 and Qwen4-35B-A3B takes 8956"
+    "source": "Live profile from %LOCALAPPDATA%\\Strata\\install\\ — kept as reference/portfolio copy; port 8956 — all three models serve on 8956, one at a time"
   },
   "exe": "component:strata-q4-lite",
   "args": [
@@ -37,7 +37,7 @@
   ],
   "log": "%USERPROFILE%\\AppData\\Local\\Strata\\install\\strata-muse-glimmer-custom-uncensored-30b.log",
   "lib_dirs": [],
-  "port": 8957,
+  "port": 8956,
   "allowed_hosts": ["host.docker.internal"],
   "drafting": "off",
   "effort": "high",

@@ -1,6 +1,6 @@
 r"""strata — global launcher dispatcher (paired with strata.cmd on PATH).
 
-    strata serve                      DeepSeek-V4.1-Flash-UD-IQ1_M on http://127.0.0.1:8080
+    strata serve                      DeepSeek-V4.1-Flash-UD-IQ1_M on http://127.0.0.1:8956
     strata serve --profile <config>   deepseek41 arch -> the DeepSeek stack (F:\Strata\dsv41-stack)
                                       anything else   -> the current Strata terminal bundle
     strata serve --plan ...           the terminal CLI's dry-run plan (loads nothing)
@@ -38,7 +38,7 @@ CONFIG_FLAGS = {"--profile", "--config"}
 
 HELP = """strata — one-command local LLM launches
 
-  strata serve                     DeepSeek-V4.1-Flash-UD-IQ1_M on http://127.0.0.1:8080
+  strata serve                     DeepSeek-V4.1-Flash-UD-IQ1_M on http://127.0.0.1:8956
   strata serve --profile <config>  route by the config's arch: deepseek41 -> the DeepSeek
                                    stack (control 0.1.59), anything else -> the current
                                    Strata terminal bundle
@@ -159,7 +159,7 @@ def serve_with(root, config_path, extra):
         fail("no Python in {} — the bundle is missing".format(root), 5)
     if not config_path.exists():
         fail("run config not found: {}".format(config_path), 3)
-    port = flag_port(extra, port_of(config_path, 8080))
+    port = flag_port(extra, port_of(config_path, 8956))
     guard_port(port, "a Strata server ({})".format(arch_of(config_path) or "unknown family"))
     command = [python, str(root / "serve" / "server.py"),
                "--engine", "strata",
