@@ -217,9 +217,9 @@ annotated JSON, ready to diff or reuse.
 | Script | What it does |
 |---|---|
 | [`scripts/strata.cmd`](scripts/strata.cmd) + [`scripts/strata_dispatch.py`](scripts/strata_dispatch.py) | The global `strata` command — copy both to a PATH directory |
-| [`scripts/launch-deepseek.bat`](scripts/launch-deepseek.bat) | Double-click launcher — boots DeepSeek-V4.1-Flash on 8080 and opens the UI |
+| [`scripts/launch-deepseek.bat`](scripts/launch-deepseek.bat) | Double-click launcher — boots DeepSeek-V4.1-Flash on 8956 and opens the UI |
 | [`scripts/launch-qwen4-35b.bat`](scripts/launch-qwen4-35b.bat) | Double-click launcher — boots the Qwen4 profile and opens the UI |
-| [`scripts/launch-muse-glimmer.bat`](scripts/launch-muse-glimmer.bat) | Double-click launcher — boots Muse Glimmer on 8957 and opens the UI |
+| [`scripts/launch-muse-glimmer.bat`](scripts/launch-muse-glimmer.bat) | Double-click launcher — boots Muse Glimmer on 8956 and opens the UI |
 
 ---
 

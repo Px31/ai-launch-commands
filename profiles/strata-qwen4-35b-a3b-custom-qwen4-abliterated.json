@@ -8,7 +8,7 @@
       "%LLMFILES%": "F:\\LLM_Files (custom GGUF shards + mmproj)",
       "%STRATA_VERSION%": "0.1.78 (Strata terminal install dir)"
     },
-    "source": "Live profile from %LOCALAPPDATA%\\Strata\\install\\ — kept as reference/portfolio copy; port 8956 since DeepSeek-V4.1-Flash takes 8080"
+    "source": "Live profile from %LOCALAPPDATA%\\Strata\\install\\ — kept as reference/portfolio copy; port 8956 — all three models serve on 8956, one at a time"
   },
   "exe": "component:strata-q4-lite",
   "args": [
