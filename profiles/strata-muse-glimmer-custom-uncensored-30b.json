@@ -24,7 +24,8 @@
     "int8",
     "--vision",
     "--max-context",
-    "300000"
+    "300000",
+    "--no-ple"
   ],
   "cwd": "%USERPROFILE%\\AppData\\Local\\Strata\\terminal\\current",
   "tokenizer": "%LLMFILES%\\Muse Glimmer\\tokenizer",
