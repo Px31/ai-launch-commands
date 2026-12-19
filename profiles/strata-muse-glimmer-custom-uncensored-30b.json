@@ -1,0 +1,67 @@
+{
+  "$comment": {
+    "model": "Muse Glimmer 1.5 Uncensored 30B — dense 30B, single-file IQ4_XS quant, GPT-2-style BPE vocab 202048",
+    "hardware": "NVIDIA RTX 4070 Ti SUPER 16GB, CUDA 13, 32GB system RAM",
+    "path_placeholders": "Swap for your machine before launching:",
+    "paths": {
+      "%USERPROFILE%": "C:\\Users\\<you>",
+      "%LLMFILES%": "F:\\LLM_Files (Muse Glimmer GGUF + extracted tokenizer dir)"
+    },
+    "tokenizer_note": "The GGUF ships pre=\"llama4\", which the Strata tokenizer module doesn't know. The tokenizer was extracted from the GGUF into its own five-file directory (vocab.json, merges.txt, token_type.json, tokenizer.json, chat_template.jinja) with `pre` omitted, so the server falls back to its Qwen-style BPE default with merges applied — correct for this GPT-2 vocabulary.",
+    "source": "Live profile from %LOCALAPPDATA%\\Strata\\install\\ — kept as reference/portfolio copy; port 8957 since DeepSeek-V4.1-Flash takes 8080 and Qwen4-35B-A3B takes 8956"
+  },
+  "exe": "component:strata-q4-lite",
+  "args": [
+    "--native",
+    "%LLMFILES%\\Muse Glimmer\\Muse-Glimmer-1.5-30B-Uncensored-IQ4_XS.gguf",
+    "--native-dense-gguf",
+    "%LLMFILES%\\Muse Glimmer\\Muse-Glimmer-1.5-30B-Uncensored-IQ4_XS.gguf",
+    "--prefill",
+    "4096",
+    "--vram-reserve-mib",
+    "512",
+    "--kv",
+    "int8",
+    "--vision",
+    "--max-context",
+    "300000"
+  ],
+  "cwd": "%USERPROFILE%\\AppData\\Local\\Strata\\terminal\\current",
+  "tokenizer": "%LLMFILES%\\Muse Glimmer\\tokenizer",
+  "model_name": "muse-glimmer-custom-uncensored-30b",
+  "arch": "muse-glimmer",
+  "aliases": [
+    "muse-glimmer",
+    "muse"
+  ],
+  "log": "%USERPROFILE%\\AppData\\Local\\Strata\\install\\strata-muse-glimmer-custom-uncensored-30b.log",
+  "lib_dirs": [],
+  "port": 8957,
+  "allowed_hosts": ["host.docker.internal"],
+  "drafting": "off",
+  "effort": "high",
+  "thinking": "on",
+  "ui_thinking_written": "on",
+  "own_gguf_dir": "%LLMFILES%\\Muse Glimmer",
+  "own_gguf_files": {
+    "shard1": "%LLMFILES%\\Muse Glimmer\\Muse-Glimmer-1.5-30B-Uncensored-IQ4_XS.gguf"
+  },
+  "vision": {
+    "exe": "%USERPROFILE%\\AppData\\Local\\Strata\\components\\shapes\\q4_lite\\engine\\0.1.77-windows-x86_64-cuda-cuda13\\strata-vision.exe",
+    "mmproj": "%LLMFILES%\\Muse Glimmer\\Muse-Glimmer-1.5-30B-Uncensored-IQ4_XS.gguf",
+    "model": "%LLMFILES%\\Muse Glimmer\\Muse-Glimmer-1.5-30B-Uncensored-IQ4_XS.gguf",
+    "gpu": false,
+    "max_tokens": 300,
+    "threads": 14
+  },
+  "gpu": 0,
+  "gpus_asked": true,
+  "shape_title": "Muse Glimmer 1.5-30B",
+  "custom": true,
+  "display_name": "Muse Glimmer 1.5 Uncensored 30B",
+  "base_family": "muse-glimmer",
+  "base_model": "IQ4_XS",
+  "custom_bytes": 15218454048,
+  "custom_source": "%LLMFILES%\\Muse Glimmer",
+  "state_epoch": 1
+}

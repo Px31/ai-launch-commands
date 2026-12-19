@@ -5,7 +5,7 @@
 **One-command launches for local LLMs — tuned profiles, flags, and scripts
 for running large mixture-of-experts models on a single consumer GPU.**
 
-[Qwen4-35B-A3B](#qwen4-35b-a3b-abliterated) · [DeepSeek-V4.1-Flash](#deepseek-v41-flash-ud-iq1_m) · RTX 4070 Ti SUPER 16 GB
+[Qwen4-35B-A3B](#qwen4-35b-a3b-abliterated) · [DeepSeek-V4.1-Flash](#deepseek-v41-flash-ud-iq1_m) · [Muse-Glimmer-1.5](#muse-glimmer-15-uncensored-30b) · RTX 4070 Ti SUPER 16 GB
 
 </div>
 
@@ -30,7 +30,7 @@ setup on your own hardware.
 
 ## The `strata` command
 
-Both models launch through one global command. It lives in [`scripts/`](scripts/) —
+All three models launch through one global command. It lives in [`scripts/`](scripts/) —
 copy `strata.cmd` and `strata_dispatch.py` to a directory on your PATH
 (e.g. `%USERPROFILE%\.local\bin`) and `strata` works from anywhere:
 
@@ -56,8 +56,8 @@ Before every launch the dispatcher checks the target port: Strata's server sets
 would land on whichever bound first. A busy port is a refusal, not a race.
 
 Port map: **DeepSeek-V4.1-Flash → 8080** (the default for local-API and Claude
-interface clients), **Qwen4-35B-A3B → 8956**. Run one model at a time — both want
-most of your RAM.
+interface clients), **Qwen4-35B-A3B → 8956**, **Muse Glimmer 1.5 → 8957**. Run one
+model at a time — each wants most of your RAM.
 
 ---
 
@@ -125,6 +125,32 @@ load reads ~260 GB, so give it a few minutes (`engine_ready_s: 3600` covers it).
 > command routes around it: the DeepSeek run uses the 0.1.59 stack's `server.py`,
 > everything else uses `terminal\current`.
 
+### Muse Glimmer 1.5 (Uncensored 30B)
+
+| | |
+|---|---|
+| **Architecture** | `muse-glimmer` — dense 30B, 52 layers; GPT-2-style BPE, vocab 202,048 |
+| **Origin** | Uncensored community merge; single-file GGUF, IQ4_XS quant |
+| **Size** | 15.2 GB GGUF (14.2 GiB) |
+| **Context** | 300,000 tokens (`--max-context 300000`) |
+| **Config** | Dense single-file quant (`--native` / `--native-dense-gguf`), int8 KV cache, vision tags kept (mmproj = the GGUF itself), no speculative decoding |
+| **Served on** | RTX 4070 Ti SUPER 16 GB + 32 GB+ system RAM |
+
+Launch it:
+
+```powershell
+strata serve --profile "$env:LOCALAPPDATA\Strata\install\strata-muse-glimmer-custom-uncensored-30b.json"
+```
+
+Then `http://localhost:8957`, or `--open` for the UI.
+
+> **Tokenizer caveat:** the GGUF ships `pre="llama4"`, a pre-tokenizer the Strata
+> tokenizer module doesn't know. The fix: the tokenizer was extracted from the GGUF
+> into its own five-file directory (`vocab.json`, `merges.txt`, `token_type.json`,
+> `tokenizer.json`, `chat_template.jinja`) with `pre` omitted, so the server falls
+> back to its Qwen-style BPE default with merges applied — which is exactly right for
+> this GPT-2 vocabulary.
+
 ---
 
 ## Flag breakdown
@@ -167,6 +193,20 @@ Plus run-config settings (not engine flags): `reasoning_effort: medium`,
 `prevent_sleep`, `api_monitor`, `engine_ready_s: 3600`, and the `tuned` block
 `tune.py` left behind (7.6 → 9.2 tok/s).
 
+### Muse Glimmer 1.5
+
+| Flag | Why |
+|---|---|
+| `--native`, `--native-dense-gguf` | The single-file IQ4_XS quant, loaded as a dense model |
+| `--prefill` 4096 | Prompt-ingest batch size |
+| `--vram-reserve-mib` 512 | Headroom for the vision encoder and CUDA workspace |
+| `--kv` int8 | Halves KV-cache memory vs fp16 — the 300K window needs it |
+| `--vision` | Vision tags kept; mmproj points at the GGUF itself |
+| `--max-context` 300000 | The 300K window |
+
+The run config also carries the extracted tokenizer directory (`tokenizer` key),
+`effort` high and `thinking` on; no draft model, so no speculative decoding.
+
 The full argument lists live in [`profiles/`](profiles/) — every profile is
 annotated JSON, ready to diff or reuse.
 
@@ -179,6 +219,7 @@ annotated JSON, ready to diff or reuse.
 | [`scripts/strata.cmd`](scripts/strata.cmd) + [`scripts/strata_dispatch.py`](scripts/strata_dispatch.py) | The global `strata` command — copy both to a PATH directory |
 | [`scripts/launch-deepseek.bat`](scripts/launch-deepseek.bat) | Double-click launcher — boots DeepSeek-V4.1-Flash on 8080 and opens the UI |
 | [`scripts/launch-qwen4-35b.bat`](scripts/launch-qwen4-35b.bat) | Double-click launcher — boots the Qwen4 profile and opens the UI |
+| [`scripts/launch-muse-glimmer.bat`](scripts/launch-muse-glimmer.bat) | Double-click launcher — boots Muse Glimmer on 8957 and opens the UI |
 
 ---
 
@@ -189,11 +230,13 @@ ai-launch-commands/
 ├── README.md
 ├── profiles/
 │   ├── strata-deepseek-v4.1-flash-ud-iq1_m.json            # launch profile (sanitized paths)
+│   ├── strata-muse-glimmer-custom-uncensored-30b.json      # launch profile (sanitized paths)
 │   └── strata-qwen4-35b-a3b-custom-qwen4-abliterated.json  # launch profile (sanitized paths)
 └── scripts/
     ├── strata.cmd                                          # global `strata` command
     ├── strata_dispatch.py                                  # its routing logic
     ├── launch-deepseek.bat                                 # one-click DeepSeek launcher
+    ├── launch-muse-glimmer.bat                             # one-click Muse Glimmer launcher
     └── launch-qwen4-35b.bat                                # one-click Qwen launcher
 ```
 
@@ -204,6 +247,7 @@ ai-launch-commands/
 - **Strata** — the global `strata` command from [`scripts/`](scripts/) on PATH, CUDA 13 drivers
 - **DeepSeek-V4.1-Flash**: ~260 GB model disk, the `F:\Strata\dsv41-stack` control-0.1.59 bundle, 64 GB system RAM
 - **Qwen4-35B-A3B**: ~22 GB custom build, 32 GB+ system RAM
+- **Muse Glimmer 1.5**: 14.2 GiB GGUF + extracted tokenizer directory, 32 GB+ system RAM
 - **NVIDIA GPU** with CUDA 13 drivers (RTX 4070 Ti SUPER 16 GB here)
 
 ---
